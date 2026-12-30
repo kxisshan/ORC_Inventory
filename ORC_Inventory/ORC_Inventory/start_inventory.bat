@@ -10,11 +10,7 @@ if not exist "%ORC_INSTALL_ROOT%\start_inventory.bat" (
   powershell.exe -NoProfile -Command "$key=$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown'); if($key.VirtualKeyCode -ne 13){exit 1}"
   if errorlevel 1 (
     echo Installation skipped.
-    if not exist "%~dp0app\app.py" (
-      pause
-      exit /b 0
-    )
-    goto local
+    exit /b 0
   )
 )
 set "ORC_LAUNCHER=%~dp0tools\launcher.ps1"
@@ -25,25 +21,23 @@ if not exist "%ORC_LAUNCHER%" (
   powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kxisshan/ORC_Inventory/main/ORC_Inventory/ORC_Inventory/tools/launcher.ps1' -OutFile $env:ORC_LAUNCHER | Out-Null"
   if errorlevel 1 (
     echo Could not download the installation helper from GitHub.
-    if not exist "%~dp0app\app.py" (
-      pause
-      exit /b 1
-    )
-    goto local
+    if exist "%ORC_INSTALL_ROOT%\start_inventory.bat" goto local
+    echo No installed ORC Inventory copy was found.
+    pause
+    exit /b 1
   )
 )
 set "ORC_SETUP_FAILED=0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "!ORC_LAUNCHER!" -SourceRoot "%~dp0."
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "!ORC_LAUNCHER!"
 if errorlevel 1 set "ORC_SETUP_FAILED=1"
 if defined ORC_TEMP_LAUNCHER del /q "!ORC_TEMP_LAUNCHER!" >nul 2>&1
 if "!ORC_SETUP_FAILED!"=="1" (
   echo.
-  echo Could not install or update ORC Inventory. Starting the local copy instead.
-  if not exist "%~dp0app\app.py" (
-    pause
-    exit /b 1
-  )
-  goto local
+  echo Could not install or update ORC Inventory.
+  if exist "%ORC_INSTALL_ROOT%\start_inventory.bat" goto local
+  echo No installed ORC Inventory copy was found.
+  pause
+  exit /b 1
 )
 if not exist "%ORC_INSTALL_ROOT%\start_inventory.bat" (
   echo Installed launcher not found.
@@ -55,19 +49,20 @@ exit /b %errorlevel%
 
 :local
 if /I "%~1"=="--run-local" shift
-if not exist "%~dp0app\app.py" (
-  echo Application folder not found: "%~dp0app"
+set "ORC_APP_ROOT=%ORC_INSTALL_ROOT%\app"
+if not exist "%ORC_APP_ROOT%\app.py" (
+  echo Installed application folder not found: "%ORC_APP_ROOT%"
   pause
   exit /b 1
 )
-cd /d "%~dp0app"
+cd /d "%ORC_APP_ROOT%"
 if errorlevel 1 (
   echo Could not open the application folder.
   pause
   exit /b 1
 )
 if not exist ".venv\inventory-ready.txt" (
-  powershell.exe -NoProfile -File "%~dp0app\tools\bootstrap.ps1" -AppDir "%~dp0app"
+  powershell.exe -NoProfile -File "%ORC_APP_ROOT%\tools\bootstrap.ps1" -AppDir "%ORC_APP_ROOT%"
   if errorlevel 1 (
     echo.
     echo Application setup failed. See the error above.

@@ -1,7 +1,4 @@
-param(
-    [Parameter(Mandatory = $true)]
-    [string]$SourceRoot
-)
+param([string]$SourceRoot)
 
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -134,16 +131,6 @@ function New-InventoryShortcut {
     $shortcut.Save()
 }
 
-$source = Find-PackageRoot $SourceRoot
-$sourceIsInstalled = $false
-try {
-    $sourceIsInstalled = ((Resolve-Path -LiteralPath $SourceRoot).Path.TrimEnd("\") `
-        -ieq $InstallRoot.TrimEnd("\"))
-}
-catch {
-    $sourceIsInstalled = $false
-}
-
 $installed = Find-PackageRoot $InstallRoot
 $remoteRevision = Get-RemoteRevision
 $currentRevision = Get-InstalledRevision
@@ -152,13 +139,8 @@ if (!$installed) {
     if ($remoteRevision -and (Install-FromGitHub $remoteRevision)) {
         Write-Host "ORC Inventory installed in $InstallRoot."
     }
-    elseif ($source) {
-        Copy-Package -PackageRoot $source -Destination $InstallRoot
-        Set-Content -LiteralPath (Join-Path $InstallRoot ".orc-version") -Value "local" -Encoding ASCII
-        Write-Host "GitHub was unavailable; installed the local package instead."
-    }
     else {
-        throw "No usable ORC Inventory package was found."
+        throw "GitHub was unavailable and no installed ORC Inventory copy was found."
     }
 }
 elseif ($remoteRevision -and (!$currentRevision -or $remoteRevision -ne $currentRevision)) {
@@ -169,9 +151,6 @@ elseif ($remoteRevision -and (!$currentRevision -or $remoteRevision -ne $current
     if ($key.VirtualKeyCode -eq 13) {
         [void](Install-FromGitHub $remoteRevision)
     }
-}
-elseif ($remoteRevision -and !$currentRevision -and !$sourceIsInstalled) {
-    [void](Install-FromGitHub $remoteRevision)
 }
 
 New-InventoryShortcut
