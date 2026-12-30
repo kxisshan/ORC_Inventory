@@ -6,6 +6,7 @@ param(
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Repository = "https://github.com/kxisshan/ORC_Inventory"
+$ApiRepository = "https://api.github.com/repos/kxisshan/ORC_Inventory"
 $InstallRoot = "C:\Users\Public\Documents\ORC_Inventory"
 
 function Find-PackageRoot {
@@ -32,7 +33,7 @@ function Get-RemoteRevision {
     try {
         $headers = @{ "User-Agent" = "ORC-Inventory-Launcher" }
         $commit = Invoke-RestMethod -UseBasicParsing -Headers $headers `
-            -Uri "$Repository/commits/main"
+            -Uri "$ApiRepository/commits/main"
         if (!$commit.sha) {
             throw "GitHub did not return a commit revision."
         }
