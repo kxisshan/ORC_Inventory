@@ -10,6 +10,9 @@ $InstallRoot = "C:\Users\Public\Documents\ORC_Inventory"
 function Find-PackageRoot {
     param([string]$Root)
 
+    if (!(Test-Path -LiteralPath $Root -PathType Container)) {
+        return $null
+    }
     $direct = Join-Path $Root "start_inventory.bat"
     if ((Test-Path -LiteralPath $direct) -and
         (Test-Path -LiteralPath (Join-Path $Root "app\app.py"))) {
