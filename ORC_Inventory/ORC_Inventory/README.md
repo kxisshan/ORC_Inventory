@@ -153,6 +153,7 @@ the app to another computer, copy the package without `app\.venv` or
 | File | What it is |
 |---|---|
 | `start_inventory.bat` | Start on this computer only |
+| `tools\launcher.ps1` | Download, update and shortcut logic used by the launcher |
 | `app\` | Application files, templates, logo, local runtime and setup snapshot |
 | `app\create_shortcut.bat` | Create a desktop shortcut with the ORC logo |
 | `app\setup_shared.bat`, `app\backup_shared.bat` | One-time setup and on-demand backup |
