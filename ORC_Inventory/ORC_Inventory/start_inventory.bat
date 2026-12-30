@@ -1,4 +1,5 @@
 @echo off
+setlocal EnableExtensions EnableDelayedExpansion
 title Lab Inventory
 set "ORC_INSTALL_ROOT=C:\Users\Public\Documents\ORC_Inventory"
 if /I "%~1"=="--run-local" goto local
@@ -6,8 +7,8 @@ set "ORC_LAUNCHER=%~dp0tools\launcher.ps1"
 set "ORC_TEMP_LAUNCHER="
 if not exist "%ORC_LAUNCHER%" (
   set "ORC_TEMP_LAUNCHER=%TEMP%\orc-inventory-launcher-%RANDOM%.ps1"
-  set "ORC_LAUNCHER=%ORC_TEMP_LAUNCHER%"
-  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kxisshan/ORC_Inventory/main/ORC_Inventory/ORC_Inventory/tools/launcher.ps1' -OutFile $env:ORC_LAUNCHER"
+  set "ORC_LAUNCHER=!ORC_TEMP_LAUNCHER!"
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/kxisshan/ORC_Inventory/main/ORC_Inventory/ORC_Inventory/tools/launcher.ps1' -OutFile $env:ORC_LAUNCHER | Out-Null"
   if errorlevel 1 (
     echo Could not download the installation helper from GitHub.
     if not exist "%~dp0app\app.py" (
@@ -17,8 +18,8 @@ if not exist "%ORC_LAUNCHER%" (
     goto local
   )
 )
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%ORC_LAUNCHER%" -SourceRoot "%~dp0"
-if defined ORC_TEMP_LAUNCHER del /q "%ORC_TEMP_LAUNCHER%" >nul 2>&1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "!ORC_LAUNCHER!" -SourceRoot "%~dp0."
+if defined ORC_TEMP_LAUNCHER del /q "!ORC_TEMP_LAUNCHER!" >nul 2>&1
 if errorlevel 1 (
   echo.
   echo Could not install or update ORC Inventory. Starting the local copy instead.
