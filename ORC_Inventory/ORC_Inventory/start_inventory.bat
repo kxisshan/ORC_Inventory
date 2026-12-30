@@ -3,6 +3,20 @@ setlocal EnableExtensions EnableDelayedExpansion
 title Lab Inventory
 set "ORC_INSTALL_ROOT=C:\Users\Public\Documents\ORC_Inventory"
 if /I "%~1"=="--run-local" goto local
+if not exist "%ORC_INSTALL_ROOT%\start_inventory.bat" (
+  echo.
+  echo Do you want to install the ORC Inventory management app?
+  echo Press Enter to install, or Esc to continue without installing.
+  powershell.exe -NoProfile -Command "$key=$Host.UI.RawUI.ReadKey('NoEcho,IncludeKeyDown'); if($key.VirtualKeyCode -ne 13){exit 1}"
+  if errorlevel 1 (
+    echo Installation skipped.
+    if not exist "%~dp0app\app.py" (
+      pause
+      exit /b 0
+    )
+    goto local
+  )
+)
 set "ORC_LAUNCHER=%~dp0tools\launcher.ps1"
 set "ORC_TEMP_LAUNCHER="
 if not exist "%ORC_LAUNCHER%" (
