@@ -100,7 +100,8 @@ function Install-FromGitHub {
         return $true
     }
     catch {
-        Write-Host "Could not download the GitHub version; continuing with the installed version."
+        Write-Host ("Could not download the GitHub version; continuing with the installed version. " +
+            $_.Exception.Message)
         return $false
     }
     finally {
