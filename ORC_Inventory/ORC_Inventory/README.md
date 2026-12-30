@@ -21,6 +21,9 @@ The inventory from `Old` is the starting data for Kabir's database.
    The BAT can also be downloaded by itself; in that case it first downloads
    its installation helper from GitHub. The ZIP is recommended because it
    includes the helper and all package files together.
+   Edge may warn about a directly downloaded BAT because unsigned script files
+   have no publisher reputation. Do not disable SmartScreen; use the ZIP or
+   have the launcher digitally signed for an organization-wide deployment.
 3. If Python 3.10 or newer is not available, the launcher downloads the
    official Python installer and installs it for the current Windows user,
    without requesting administrator rights. Your organization's software

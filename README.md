@@ -18,6 +18,9 @@ inventory.
    The BAT can also be downloaded by itself; it downloads the installation
    helper from GitHub when the helper is not beside it. The ZIP is recommended
    because it includes all package files together.
+   Edge may warn about a directly downloaded BAT because unsigned script files
+   have no publisher reputation. Do not disable SmartScreen; use the ZIP or
+   digitally sign the launcher for an organization-wide deployment.
 4. On the first run, the launcher creates the Python environment and installs
    the required packages. Internet access is required during setup.
 5. When the launcher is run later, it checks GitHub for a newer version.
