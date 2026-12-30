@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 title Lab Inventory
 set "ORC_INSTALL_ROOT=C:\Users\Public\Documents\ORC_Inventory"
-if /I "%~1"=="--run-local" goto local
+if defined ORC_SKIP_UPDATE goto local
 if not exist "%ORC_INSTALL_ROOT%\start_inventory.bat" (
   echo.
   echo Do you want to install the ORC Inventory management app?
@@ -44,11 +44,11 @@ if not exist "%ORC_INSTALL_ROOT%\start_inventory.bat" (
   pause
   exit /b 1
 )
-call "%ORC_INSTALL_ROOT%\start_inventory.bat" --run-local %*
+set "ORC_SKIP_UPDATE=1"
+call "%ORC_INSTALL_ROOT%\start_inventory.bat" %*
 exit /b %errorlevel%
 
 :local
-if /I "%~1"=="--run-local" shift
 set "ORC_APP_ROOT=%ORC_INSTALL_ROOT%\app"
 if not exist "%ORC_APP_ROOT%\app.py" (
   echo Installed application folder not found: "%ORC_APP_ROOT%"
@@ -60,6 +60,16 @@ if errorlevel 1 (
   echo Could not open the application folder.
   pause
   exit /b 1
+)
+if /I "%~1"=="--shortcut" (
+  powershell.exe -NoProfile -File "%ORC_APP_ROOT%\tools\create_shortcut.ps1"
+  if errorlevel 1 (
+    echo Could not create the desktop shortcut.
+    pause
+    exit /b 1
+  )
+  pause
+  exit /b 0
 )
 if not exist ".venv\inventory-ready.txt" (
   powershell.exe -NoProfile -File "%ORC_APP_ROOT%\tools\bootstrap.ps1" -AppDir "%ORC_APP_ROOT%"
