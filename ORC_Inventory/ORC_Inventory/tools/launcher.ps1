@@ -4,6 +4,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $Repository = "https://github.com/kxisshan/ORC_Inventory"
 $InstallRoot = "C:\Users\Public\Documents\ORC_Inventory"
 
