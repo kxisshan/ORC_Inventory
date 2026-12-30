@@ -5,14 +5,23 @@ inventory.
 
 ## Quick start
 
-1. Download [`ORC_Inventory.zip`](./ORC_Inventory.zip).
+1. Download [`ORC_Inventory.zip`](./ORC_Inventory.zip), or download the
+   package folder.
 2. Extract the ZIP to a normal local folder. Do not run the application from
    inside the ZIP or from a cloud-synchronized folder.
-3. Open the extracted `ORC_Inventory` folder and double-click
-   [`start_inventory.bat`](./ORC_Inventory/ORC_Inventory/start_inventory.bat).
+3. Open the extracted `ORC_Inventory` folder from the ZIP and double-click
+   `start_inventory.bat` (or use the package launcher at
+   [`start_inventory.bat`](./ORC_Inventory/ORC_Inventory/start_inventory.bat)
+   when browsing the repository). The launcher downloads the current package into
+   `C:\Users\Public\Documents\ORC_Inventory`, creates an **ORC Inventory**
+   desktop shortcut, and starts the installed copy.
 4. On the first run, the launcher creates the Python environment and installs
    the required packages. Internet access is required during setup.
-5. When the browser opens, enter your name or choose an existing user.
+5. When the launcher is run later, it checks GitHub for a newer version.
+   Press **Enter** to update or **Esc** to skip the update. The virtual
+   environment and local application data are preserved. If GitHub is
+   unavailable, the installed version starts normally.
+6. When the browser opens, enter your name or choose an existing user.
 
 ## Shared inventory requirement
 
