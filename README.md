@@ -15,6 +15,9 @@ inventory.
    when browsing the repository). The launcher downloads the current package into
    `C:\Users\Public\Documents\ORC_Inventory`, creates an **ORC Inventory**
    desktop shortcut, and starts the installed copy.
+   The BAT can also be downloaded by itself; it downloads the installation
+   helper from GitHub when the helper is not beside it. The ZIP is recommended
+   because it includes all package files together.
 4. On the first run, the launcher creates the Python environment and installs
    the required packages. Internet access is required during setup.
 5. When the launcher is run later, it checks GitHub for a newer version.

@@ -16,6 +16,9 @@ The inventory from `Old` is the starting data for Kabir's database.
    GitHub repository into `C:\Users\Public\Documents\ORC_Inventory`, creates
    an **ORC Inventory** desktop shortcut, and starts the installed copy.
    Internet access is needed for the initial download.
+   The BAT can also be downloaded by itself; in that case it first downloads
+   its installation helper from GitHub. The ZIP is recommended because it
+   includes the helper and all package files together.
 3. If Python 3.10 or newer is not available, the launcher downloads the
    official Python installer and installs it for the current Windows user,
    without requesting administrator rights. Your organization's software
