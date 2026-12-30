@@ -19,8 +19,9 @@ if not exist "%ORC_LAUNCHER%" (
   )
 )
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "!ORC_LAUNCHER!" -SourceRoot "%~dp0."
+set "ORC_SETUP_ERRORLEVEL=!errorlevel!"
 if defined ORC_TEMP_LAUNCHER del /q "!ORC_TEMP_LAUNCHER!" >nul 2>&1
-if errorlevel 1 (
+if not "!ORC_SETUP_ERRORLEVEL!"=="0" (
   echo.
   echo Could not install or update ORC Inventory. Starting the local copy instead.
   if not exist "%~dp0app\app.py" (
