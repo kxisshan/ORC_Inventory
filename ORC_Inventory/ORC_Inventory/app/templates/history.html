@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}History · Lab Inventory{% endblock %}
+{% block content %}
+<div class="listhead">
+  <h1>Change history</h1>
+  <form method="get"><select name="who" onchange="this.form.submit()">
+    <option value="">Everyone</option>{% for p in people %}<option {{ 'selected' if p == who }}>{{ p }}</option>{% endfor %}
+  </select></form>
+</div>
+<p class="muted">The last 500 changes. Each item's own page shows its full history.</p>
+<table class="list hist">
+  <thead><tr><th>When</th><th>Who</th><th>What</th><th>Item</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for h in rows %}
+  <tr><td class="nowrap muted">{{ h.ts }}</td><td>{{ h.user }}</td><td class="nowrap">{{ h.action }}</td>
+    <td>{% if h.item_id and h.action != 'deleted' %}<a href="{{ url_for('item_page', item_id=h.item_id) }}">{{ h.item_label }}</a>{% else %}{{ h.item_label }}{% endif %}</td>
+    <td class="small">{{ h.details }}</td></tr>
+  {% else %}<tr><td colspan="5" class="empty">No changes yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

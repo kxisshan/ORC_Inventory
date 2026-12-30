@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% from "macros.html" import bands, status with context %}
+{% block title %}{{ it.name }} · Lab Inventory{% endblock %}
+{% block content %}
+<div class="itemhead">
+  <div>
+    <div class="kicker">{{ 'Instrument' if it.kind == 'instrument' else 'Part' }} · {{ it.category or 'No category' }}{% if it.subcategory %} › {{ it.subcategory }}{% endif %}</div>
+    <h1>{{ it.name }}</h1>
+    <div class="sub">{% if it.part_number %}<b>{{ it.part_number }}</b>{% endif %}{% if it.manufacturer %} · {{ it.manufacturer }}{% endif %}
+      {% if it.url %} · <a href="{{ it.url }}" target="_blank" rel="noopener">product page ↗</a>{% endif %}</div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('item_edit', item_id=it.id) }}">Edit</a>
+    <a class="btn" href="{{ url_for('item_new', copy=it.id) }}" title="New entry pre-filled from this one, e.g. a second unit">Copy as new</a>
+    <form method="post" action="{{ url_for('item_delete', item_id=it.id) }}" onsubmit="return confirm('Delete this item for good? (Use status Missing or Given away instead if it just left the lab.)')">
+      <button class="btn danger-outline">Delete</button></form>
+  </div>
+</div>
+
+{% if it.issues or it.status in ('Known issue', 'Defective', 'Under repair', 'Missing') %}
+<div class="issuebox {{ it.status|status_class }}">
+  <div>{{ status(it.status) }}</div>
+  <div class="issuetext">{{ it.issues or 'No details written yet. Use Edit to describe the problem.' }}</div>
+</div>
+{% endif %}
+
+<div class="grid2">
+  <section class="panel where">
+    <h2>Where is it?</h2>
+    <div class="location">{{ it.location or 'Location not set' }}</div>
+    {% if it.responsible %}<p class="resp">Responsible: <b>{{ it.responsible }}</b> <span class="muted">(ask before taking it)</span></p>{% endif %}
+    <p>Quantity: <b>{{ it.quantity }}</b>{% if it.out_qty %} · <b>{{ available }}</b> free{% endif %}
+      {% if it.min_qty is not none %} · low-stock minimum {{ it.min_qty }}{% if it.quantity <= it.min_qty %} <span class="lowstock">LOW STOCK</span>{% endif %}{% endif %}
+      {% if it.status == 'Not verified' %}<br><span class="muted">Not verified yet: quantity is from the old list.</span>{% endif %}</p>
+
+    {% if loans_open %}
+    <h3>Currently taken</h3>
+    <ul class="loans">
+      {% for l in loans_open %}
+      <li><b>{{ l.person }}</b> has {{ l.qty }} × since {{ l.taken_at }}{% if l.note %} — {{ l.note }}{% endif %}
+        <form method="post" action="{{ url_for('loan_return', loan_id=l.id) }}"><button class="btn small">Returned</button></form></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if available > 0 %}
+    <form class="take" method="post" action="{{ url_for('item_take', item_id=it.id) }}">
+      <h3>Taking it?</h3>
+      <div class="row">
+        {% if available > 1 %}<label>How many <input type="number" name="qty" value="1" min="1" max="{{ available }}" class="w-num"></label>{% endif %}
+        <label class="grow">Where / what for <input name="note" placeholder="e.g. 2.3 µm coupling setup"></label>
+        <button class="btn primary">I'm taking it{% if user %} ({{ user }}){% endif %}</button>
+      </div>
+      {% if not user %}<p class="muted">Choose your name at the top right first.</p>{% endif %}
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Details</h2>
+    <dl class="details">
+      {% if it.bands %}<dt>Wavelength bands</dt><dd class="bands">{{ bands(it.bands, labels=true) }}</dd>{% endif %}
+      {% if it.kind == 'instrument' or it.serial_number %}<dt>Serial number</dt><dd>{{ it.serial_number or '—' }}</dd>{% endif %}
+      {% if it.kind == 'instrument' or it.asset_id %}<dt>University asset / QR no.</dt><dd>{{ it.asset_id or '—' }}</dd>{% endif %}
+      {% if it.kind == 'instrument' or it.next_due or it.last_calibrated %}
+        <dt>Last calibrated / checked</dt><dd>{{ it.last_calibrated or '—' }}</dd>
+        <dt>Next calibration / check due</dt><dd class="{{ it.next_due|due_class }}">{{ it.next_due or '—' }}{% if it.next_due|due_class == 'overdue' %} (overdue){% elif it.next_due|due_class == 'due-soon' %} (due soon){% endif %}</dd>
+      {% endif %}
+      {% if it.description %}<dt>Description</dt><dd class="pre">{{ it.description }}</dd>{% endif %}
+      {% if it.notes %}<dt>Notes</dt><dd class="pre">{{ it.notes }}</dd>{% endif %}
+      <dt>Source</dt><dd>{{ it.source }}{% if it.old_list_qty is not none and it.source.startswith('Old list') %} (qty {{ it.old_list_qty }} in old list){% endif %}</dd>
+      <dt>Last changed</dt><dd>{{ it.updated_at }}</dd>
+    </dl>
+  </section>
+</div>
+
+<section class="panel" id="files">
+  <h2>Manuals, instructions and files</h2>
+  {% if files %}
+  <ul class="files">
+    {% for f in files %}
+    <li>
+      {% if f.kind == 'file' %}<a href="{{ url_for('file_open', att_id=f.id) }}" target="_blank">📄 {{ f.title }}</a>
+      {% else %}<a href="{{ f.target }}" target="_blank" rel="noopener">🔗 {{ f.title }}</a>{% endif %}
+      <span class="muted">added {{ f.added_at }}{% if f.added_by %} by {{ f.added_by }}{% endif %}</span>
+      <form method="post" action="{{ url_for('file_delete', att_id=f.id) }}" onsubmit="return confirm('Remove {{ f.title|e }}?')"><button class="linkbtn">remove</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">No manuals yet.</p>{% endif %}
+  <form class="attach" method="post" enctype="multipart/form-data" action="{{ url_for('item_attach', item_id=it.id) }}">
+    <input name="title" placeholder="Title, e.g. User manual / Quick start / Calibration certificate 2026">
+    <input type="file" name="file">
+    <input name="link" placeholder="or paste a link: https://… (manufacturer page, web link to a shared drive)">
+    <button class="btn">Add</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>History</h2>
+  <table class="hist">
+    {% for h in hist %}<tr><td class="muted nowrap">{{ h.ts }}</td><td>{{ h.user }}</td><td>{{ h.action }}</td><td>{{ h.details }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

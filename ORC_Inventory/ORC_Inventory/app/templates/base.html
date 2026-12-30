@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Lab Inventory{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><img src="{{ url_for('static', filename='logo.png') }}" alt="ORC"> <span>Lab Inventory</span></a>
+  <nav>
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('index') }}" class="btn primary nav-search {{ 'active' if ep == 'index' and request.args.get('kind') != 'instrument' }}">Search</a>
+    <a href="{{ url_for('index', kind='instrument') }}" class="{{ 'active' if ep == 'index' and request.args.get('kind') == 'instrument' }}">Instruments</a>
+    <a href="{{ url_for('verify') }}" class="{{ 'active' if ep == 'verify' }}">Verify{% if n_unverified %} <span class="pill">{{ n_unverified }}</span>{% endif %}</a>
+    <a href="{{ url_for('wishlist') }}" class="{{ 'active' if ep == 'wishlist' }}">Wishlist</a>
+    <a href="{{ url_for('history') }}" class="{{ 'active' if ep == 'history' }}">History</a>
+    <a href="{{ url_for('settings') }}" class="{{ 'active' if ep in ('settings', 'import_page') }}">Settings</a>
+  </nav>
+  <div class="header-actions">
+    <a class="btn primary" href="{{ url_for('item_new', kind='part') }}">+ Add part</a>
+    <a class="btn primary" href="{{ url_for('item_new', kind='instrument') }}">+ Add instrument</a>
+  </div>
+  <div class="whoami">{% if user %}You: {{ user }} &nbsp; <a href="{{ url_for('choose_user') }}">Change</a>{% else %}<a href="{{ url_for('choose_user') }}">Choose name</a>{% endif %}</div>
+</header>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash flash-{{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

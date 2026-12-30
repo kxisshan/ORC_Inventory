@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Wishlist · Lab Inventory{% endblock %}
+{% block content %}
+<div class="listhead">
+  <h1>Wishlist</h1>
+  <div class="actions">
+    <a class="btn {{ 'primary' if show == 'open' }}" href="{{ url_for('wishlist') }}">Open</a>
+    <a class="btn {{ 'primary' if show == 'all' }}" href="{{ url_for('wishlist', show='all') }}">All, incl. received / rejected</a>
+  </div>
+</div>
+<p class="muted">Add what the lab should buy. When it arrives, press <b>Received</b>: a pre-filled "add item" form opens so it goes straight into the inventory.</p>
+
+<table class="list">
+  <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Price / unit (€)</th><th>Requested by</th><th>Why needed</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for w in rows %}
+  <tr>
+    <td class="name">{% if w.url %}<a href="{{ w.url }}" target="_blank" rel="noopener">{{ w.name }} ↗</a>{% else %}{{ w.name }}{% endif %}
+      <small>{{ [w.part_number, w.manufacturer, ('project ' ~ w.project) if w.project else '', w.notes]|select|join(' · ') }}</small></td>
+    <td class="num">{{ w.qty }}</td>
+    <td class="num">{{ '%.2f'|format(w.price_eur) if w.price_eur is not none else '' }}</td>
+    <td>{{ w.requested_by }}</td>
+    <td class="muted small">{{ w.reason }}</td>
+    <td><span class="badge wish-{{ w.status|lower }}">{{ w.status }}</span>
+      {% if w.item_id %}<a href="{{ url_for('item_page', item_id=w.item_id) }}">in inventory →</a>{% endif %}</td>
+    <td class="nowrap">
+      {% if w.status in ('Wanted', 'Ordered') %}
+      <form method="post" action="{{ url_for('wishlist_status', wid=w.id) }}" class="inline">
+        {% if w.status == 'Wanted' %}<button class="btn small" name="status" value="Ordered">Ordered</button>{% endif %}
+        <button class="btn small ok" name="status" value="Received">Received</button>
+        <button class="btn small" name="status" value="Rejected">Reject</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('wishlist_delete', wid=w.id) }}" class="inline" onsubmit="return confirm('Delete from the wishlist?')"><button class="linkbtn">delete</button></form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="empty">The wishlist is empty.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% if total %}<p class="muted">Total of the "Wanted" items with a price: <b>€{{ '%.2f'|format(total) }}</b></p>{% endif %}
+
+<form method="post" class="panel itemform">
+  <h2>Add to the wishlist</h2>
+  <div class="cols3">
+    <label>Item *<input name="name" required placeholder="e.g. Free-space isolator 2050 nm"></label>
+    <label>Part number<input name="part_number"></label>
+    <label>Manufacturer / supplier<input name="manufacturer"></label>
+  </div>
+  <div class="cols4">
+    <label>Quantity<input type="number" name="qty" value="1" min="1" class="w-num"></label>
+    <label>Price per unit (€)<input name="price_eur" placeholder="e.g. 1518.75"></label>
+    <label>Requested by<select name="requested_by"><option value="">{{ user or '—' }}</option>{% for p in people %}<option {{ 'selected' if p == user }}>{{ p }}</option>{% endfor %}</select></label>
+    <label>Project<input name="project"></label>
+  </div>
+  <label class="full">Web page<input name="url" placeholder="https://…"></label>
+  <label class="full">Why is it needed?<textarea name="reason" rows="2"></textarea></label>
+  <div class="formactions"><button class="btn primary">Add</button></div>
+</form>
+{% endblock %}

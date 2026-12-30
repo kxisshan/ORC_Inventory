@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "macros.html" import bands, status with context %}
+{% block title %}{{ 'Instruments' if instrument_view else 'Search' }} · Lab Inventory{% endblock %}
+{% block content %}
+<form class="search" method="get" action="{{ url_for('index') }}">
+  <div class="searchrow">
+    <input type="search" name="q" value="{{ q }}" autofocus
+           placeholder="Search part number, name, location, person, serial no.  e.g.  C028TME   or   aspheric 2.7">
+    <button class="btn primary">Search</button>
+    {% if filtered %}<a class="btn" href="{{ url_for('index', kind=f.kind) if instrument_view else url_for('index') }}">Clear</a>{% endif %}
+  </div>
+  <div class="filters">
+    <select name="kind" onchange="this.form.submit()">
+      <option value="">Parts + instruments</option>
+      <option value="part" {{ 'selected' if f.kind == 'part' }}>Parts only</option>
+      <option value="instrument" {{ 'selected' if f.kind == 'instrument' }}>Instruments only</option>
+    </select>
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in categories %}<option {{ 'selected' if c == f.category }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">Any status</option>
+      <option value="issues" {{ 'selected' if f.status == 'issues' }}>Has issues (known / defective / repair)</option>
+      {% for s in STATUSES %}<option {{ 'selected' if s == f.status }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="band" onchange="this.form.submit()">
+      <option value="">Any wavelength</option>
+      {% for b in BANDS %}<option value="{{ b[0] }}" {{ 'selected' if b[0] == f.band }}>{{ b[1] }}</option>{% endfor %}
+    </select>
+    <select name="location" onchange="this.form.submit()">
+      <option value="">Any location</option>
+      {% for l in locations %}<option {{ 'selected' if l == f.location }}>{{ l }}</option>{% endfor %}
+    </select>
+    <select name="person" onchange="this.form.submit()">
+      <option value="">Any person</option>
+      {% for p in people %}<option {{ 'selected' if p == f.person }}>{{ p }}</option>{% endfor %}
+    </select>
+    {% if f.alert %}<input type="hidden" name="alert" value="{{ f.alert }}">
+      <span class="chip">{{ {'lowstock': 'Low stock', 'caldue': 'Calibration due', 'out': 'Taken out'}[f.alert] }}
+        <a href="{{ request.full_path|replace('alert=' ~ f.alert, '') }}" title="Remove">×</a></span>{% endif %}
+  </div>
+</form>
+
+{% if stats %}
+<section class="cards">
+  <a class="card" href="{{ url_for('verify') }}"><b>{{ stats.unverified }}</b><span>not yet verified</span></a>
+  <a class="card {{ 'warn' if stats.issues }}" href="{{ url_for('index', status='issues') }}"><b>{{ stats.issues }}</b><span>with known issues / defective</span></a>
+  <a class="card" href="{{ url_for('index', alert='out') }}"><b>{{ stats.out }}</b><span>taken out by someone</span></a>
+  <a class="card {{ 'warn' if stats.lowstock }}" href="{{ url_for('index', alert='lowstock') }}"><b>{{ stats.lowstock }}</b><span>low stock</span></a>
+  <a class="card {{ 'alert' if stats.overdue else ('warn' if stats.caldue) }}" href="{{ url_for('index', alert='caldue') }}"><b>{{ stats.caldue }}</b><span>calibration due ≤ 30 days{% if stats.overdue %} ({{ stats.overdue }} overdue){% endif %}</span></a>
+  <a class="card" href="{{ url_for('wishlist') }}"><b>{{ stats.wishes }}</b><span>on the wishlist</span></a>
+</section>
+{% endif %}
+
+<div class="listhead">
+  <h2>{% if filtered %}{{ items|length }} result{{ 's' if items|length != 1 }}{% elif instrument_view %}All instruments{% else %}All {{ stats.total }} items <small>({{ stats.instruments }} instruments)</small>{% endif %}</h2>
+</div>
+
+{% if items %}
+<table class="list">
+  <thead><tr>
+    <th>Name</th>
+    {% if instrument_view %}<th>Serial / asset no.</th>{% else %}<th>Category</th><th class="num">Qty</th>{% endif %}
+    <th>Location</th><th>Responsible</th><th>Status</th><th>Bands</th>
+    {% if instrument_view %}<th>Calibration due</th><th class="num">Manuals</th>{% endif %}
+    <th>Taken by</th>
+  </tr></thead>
+  <tbody>
+  {% for it in items %}
+    <tr onclick="if(!event.target.closest('a')) location.href='{{ url_for('item_page', item_id=it.id) }}'">
+      <td class="name"><a href="{{ url_for('item_page', item_id=it.id) }}">{{ it.name }}</a>
+        <small>{% if it.kind == 'instrument' and not instrument_view %}<span class="tag">instrument</span> {% endif %}{{ [it.part_number, it.manufacturer]|select|join(' · ') }}</small></td>
+      {% if instrument_view %}
+        <td>{{ it.serial_number }}{% if it.asset_id %}<small>Asset {{ it.asset_id }}</small>{% endif %}</td>
+      {% else %}
+        <td class="muted">{{ it.category }}</td>
+        <td class="num">{{ it.quantity }}{% if it.out_qty %}<small>{{ it.quantity - it.out_qty }} free</small>{% endif %}
+          {% if it.min_qty is not none and it.quantity <= it.min_qty %}<small class="lowstock">low stock</small>{% endif %}</td>
+      {% endif %}
+      <td>{{ it.location or '—' }}</td>
+      <td>{{ it.responsible }}</td>
+      <td class="nowrap">{{ status(it.status) }}{% if it.issues %} <span class="issue-icon" title="{{ it.issues }}">⚠</span>{% endif %}</td>
+      <td class="bands">{{ bands(it.bands) }}</td>
+      {% if instrument_view %}
+        <td class="{{ it.next_due|due_class }}">{{ it.next_due }}</td>
+        <td class="num">{{ it.n_files or '' }}</td>
+      {% endif %}
+      <td>{{ it.out_who or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Nothing found. Try fewer words, or <a href="{{ url_for('item_new') }}">add it</a> if it is new.</p>
+{% endif %}
+
+{% if recent %}
+<section class="recent">
+  <h3>Recent changes <a href="{{ url_for('history') }}">all history →</a></h3>
+  <ul>{% for h in recent %}
+    <li><span class="muted">{{ h.ts }}</span> <b>{{ h.user }}</b> {{ h.action }}
+      {% if h.item_id %}<a href="{{ url_for('item_page', item_id=h.item_id) }}">{{ h.item_label }}</a>{% else %}{{ h.item_label }}{% endif %}
+      <span class="muted">{{ h.details }}</span></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

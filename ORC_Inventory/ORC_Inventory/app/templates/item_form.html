@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "macros.html" import list_select with context %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} · Lab Inventory{% endblock %}
+{% block content %}
+<h1>{% if mode == 'edit' %}Edit: {{ it.name }}{% else %}Add {{ 'an instrument' if it.kind == 'instrument' else 'a part' }}{% endif %}</h1>
+<form class="itemform panel" method="post">
+  {% if wish_id %}<input type="hidden" name="wish" value="{{ wish_id }}"><p class="flash flash-info">Received from the wishlist: check the details, set the location, then save.</p>{% endif %}
+  <fieldset>
+    <legend>What is it?</legend>
+    <div class="kindswitch">
+      <label><input type="radio" name="kind" value="part" {{ 'checked' if it.kind != 'instrument' }} onchange="kindChanged()"> Part <small>(counted by quantity: lenses, mounts, fibers, cables…)</small></label>
+      <label><input type="radio" name="kind" value="instrument" {{ 'checked' if it.kind == 'instrument' }} onchange="kindChanged()"> Instrument <small>(one entry per unit: OSA, SMU, lock-in, controller…)</small></label>
+    </div>
+    <label class="full">Name *<input name="name" value="{{ it.name or '' }}" required placeholder="e.g. Plano-convex CaF₂ lens f = 50 mm   /   Yokogawa AQ6375 OSA"></label>
+    <div class="cols3">
+      <label>Part number / model<input name="part_number" value="{{ it.part_number or '' }}"></label>
+      <label>Manufacturer<input name="manufacturer" list="makers" value="{{ it.manufacturer or '' }}"></label>
+      <label>Product web page<input name="url" value="{{ it.url or '' }}" placeholder="https://…"></label>
+    </div>
+    <div class="cols3">
+      <label>Category{{ list_select('category', categories, it.category) }}</label>
+      <label>Sub-category<input name="subcategory" list="subcats" value="{{ it.subcategory or '' }}"></label>
+      <span></span>
+    </div>
+    <label class="full">Description<textarea name="description" rows="2">{{ it.description or '' }}</textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Where is it, and who is responsible?</legend>
+    <div class="cols4">
+      <label>Location{{ list_select('location', locations, it.location) }}</label>
+      <label>Responsible person{{ list_select('responsible', people, it.responsible, placeholder='— nobody —') }}</label>
+      <label>Quantity<input type="number" name="quantity" min="0" value="{{ it.quantity if it.quantity is not none else 1 }}" class="w-num"></label>
+      <label>Low-stock minimum <small>(optional)</small><input type="number" name="min_qty" min="0" value="{{ it.min_qty if it.min_qty is not none else '' }}" class="w-num" placeholder="e.g. 2"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Condition</legend>
+    <div class="cols4">
+      <label>Status<select name="status">{% for s in STATUSES %}<option {{ 'selected' if s == it.status }}>{{ s }}</option>{% endfor %}</select></label>
+    </div>
+    <label class="full">Known issues <small>(what should the next person know?)</small>
+      <textarea name="issues" rows="3" placeholder="e.g. Wavelength reads +0.12 nm high around 2.0 µm (checked 2026-12-01 against the gas cell). Channel B noisy below 1 µA.">{{ it.issues or '' }}</textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Wavelength bands</legend>
+    <div class="bandpick">
+      {% for b in BANDS %}
+      <label><input type="checkbox" name="bands" value="{{ b[0] }}" {{ 'checked' if b[0] in (it.bands or '').split(';') }}>
+        <span class="band" style="--c: {{ b[2] }}"></span>{{ b[1] }}</label>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="instr-only">
+    <legend>Instrument details</legend>
+    <div class="cols4">
+      <label>Serial number<input name="serial_number" value="{{ it.serial_number or '' }}"></label>
+      <label>University asset / QR no.<input name="asset_id" value="{{ it.asset_id or '' }}"></label>
+      <label>Last calibrated / checked<input type="date" name="last_calibrated" value="{{ it.last_calibrated or '' }}"></label>
+      <label>Next calibration / check due<input type="date" name="next_due" value="{{ it.next_due or '' }}"></label>
+    </div>
+    <p class="muted">Manuals and instructions are added on the item page after saving.</p>
+  </fieldset>
+
+  <label class="full">Notes<textarea name="notes" rows="2">{{ it.notes or '' }}</textarea></label>
+
+  <div class="formactions">
+    <button class="btn primary">Save</button>
+    <a class="btn" href="{{ url_for('item_page', item_id=it.id) if mode == 'edit' else url_for('index') }}">Cancel</a>
+  </div>
+  <datalist id="makers">{% for m in makers %}<option value="{{ m }}">{% endfor %}</datalist>
+  <datalist id="subcats">{% for s in subcats %}<option value="{{ s }}">{% endfor %}</datalist>
+</form>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Enter your name - Lab Inventory{% endblock %}
+{% block content %}
+  <section class="panel">
+    <h1>Enter your name</h1>
+    <p>Choose an existing name or enter a new one. Names are not password protected.</p>
+    {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
+    <form method="post">
+      <label for="name">Your name</label>
+      <input id="name" name="name" list="known-users" maxlength="80" required autofocus>
+      <datalist id="known-users">
+        {% for id, name, baseline, path in users %}<option value="{{ name }}">{% endfor %}
+      </datalist>
+      <button class="btn primary" type="submit">Continue</button>
+    </form>
+  </section>
+{% endblock %}

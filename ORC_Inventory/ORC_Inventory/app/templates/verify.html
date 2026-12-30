@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Verify · Lab Inventory{% endblock %}
+{% block content %}
+<div class="listhead">
+  <h1>Verify the old list</h1>
+  <a class="btn primary" href="{{ url_for('item_new') }}">+ Found something not on the list</a>
+</div>
+{% set pct = (100 * done / total_old)|round|int if total_old else 0 %}
+<div class="progress"><div style="width: {{ pct }}%"></div></div>
+<p class="muted">{{ done }} of {{ total_old }} old-list entries checked ({{ pct }}%){% if missing %} · {{ missing }} marked Missing (<a href="{{ url_for('index', status='Missing') }}">see them</a>){% endif %}.
+  Open a moving box, set it below, then press <b>Found</b> for every item you take out. Change the number if you found fewer or more.</p>
+
+<div class="verifybar">
+  <form method="post" action="{{ url_for('verify_set_location') }}" class="unpack">
+    <label>I'm unpacking / putting things in:
+      <select name="unpack_loc" onchange="this.form.submit()">
+        <option value="">— choose —</option>
+        {% for l in locations %}<option {{ 'selected' if l == unpack_loc }}>{{ l }}</option>{% endfor %}
+      </select></label>
+    <input type="hidden" name="next" value="{{ request.full_path }}">
+    <a class="muted" href="{{ url_for('settings') }}#location">add locations…</a>
+  </form>
+  <form method="get" class="vfilter">
+    <select name="source" onchange="this.form.submit()">
+      <option value="">All old-list sheets</option>
+      {% for s in sources %}<option {{ 'selected' if s == source }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="category" onchange="this.form.submit()">
+      <option value="">All categories</option>
+      {% for c in cats %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ q }}" placeholder="Find in this list (part no., name, serial)">
+    <button class="btn">Find</button>
+  </form>
+</div>
+
+{% if not items %}
+  <p class="empty">{% if q or category or source %}Nothing left to verify with these filters.{% else %}All done: every item from the old list has been checked. 🎉{% endif %}</p>
+{% endif %}
+
+{% set ns = namespace(cat=None) %}
+<table class="list verify">
+{% for it in items %}
+  {% if it.category != ns.cat %}{% set ns.cat = it.category %}
+    <tr class="cathead"><td colspan="3">{{ it.category or 'No category' }}</td></tr>
+  {% endif %}
+  {% set nxt = items[loop.index].id if not loop.last else it.id %}
+  <tr id="v{{ it.id }}">
+    <td class="name"><a href="{{ url_for('item_page', item_id=it.id) }}">{{ it.name }}</a>
+      <small>{% if it.kind == 'instrument' %}<span class="tag">instrument</span> {% endif %}{{ it.part_number }}{% if it.serial_number %} · SN {{ it.serial_number }}{% endif %} · {{ it.source|replace('Old list: ', '') }}</small></td>
+    <td class="num nowrap">expected <b>{{ it.old_list_qty if it.old_list_qty is not none else it.quantity }}</b></td>
+    <td class="vcell">
+      <form method="post" action="{{ url_for('verify_item', item_id=it.id) }}" class="vrow">
+        <input type="hidden" name="next" value="{{ request.full_path }}#v{{ nxt }}">
+        <label>found <input type="number" name="qty" min="0" class="w-num"
+               value="{{ it.old_list_qty if it.old_list_qty is not none else it.quantity }}"></label>
+        <select name="location">
+          <option value="">— location —</option>
+          {% set cur = unpack_loc or it.location %}
+          {% for l in locations %}<option {{ 'selected' if l == cur }}>{{ l }}</option>{% endfor %}
+        </select>
+        <button class="btn ok" name="action" value="found">✓ Found</button>
+        <button class="btn danger-outline" name="action" value="missing"
+                onclick="return confirm('Mark as Missing? (It can be changed later.)')">✗ Not found</button>
+      </form>
+    </td>
+  </tr>
+{% endfor %}
+</table>
+{% endblock %}

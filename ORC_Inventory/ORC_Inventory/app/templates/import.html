@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Import · Lab Inventory{% endblock %}
+{% block content %}
+<h1>Import new items from Excel</h1>
+<section class="panel">
+  <ol>
+    <li><a href="{{ url_for('export') }}">Download the current Excel</a> (it has the right columns and dropdowns).</li>
+    <li>Add new rows at the bottom of the <b>Items</b> sheet and leave the <b>ID</b> column empty. Name is required.</li>
+    <li>Upload the file here. Only rows with an empty ID are added; existing rows are not changed.</li>
+  </ol>
+  <form method="post" enctype="multipart/form-data" class="addrow">
+    <input type="file" name="file" accept=".xlsx" required>
+    <button class="btn primary">Import</button>
+  </form>
+</section>
+{% if result %}
+<section class="panel">
+  <h2>Result</h2>
+  <p><b>{{ result.added|length }}</b> new item{{ 's' if result.added|length != 1 }} added. {{ result.skipped }} existing row{{ 's' if result.skipped != 1 }} (with an ID) skipped.</p>
+  {% if result.new_list_vals %}<p>New dropdown values added: {{ result.new_list_vals|join(', ') }}</p>{% endif %}
+  {% if result.warnings %}<ul class="warnings">{% for w in result.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+  <ul>{% for id, name in result.added %}<li><a href="{{ url_for('item_page', item_id=id) }}">{{ name }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

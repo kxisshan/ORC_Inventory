@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Settings · Lab Inventory{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<div class="grid2">
+  <section class="panel">
+    <h2>Excel</h2>
+    <p><a class="btn primary" href="{{ url_for('export') }}">⬇ Download everything as Excel</a></p>
+    <p><a class="btn" href="{{ url_for('import_page') }}">⬆ Import new items from Excel</a></p>
+    <p class="muted">A complete backup is saved in the shared folder's <code>backups</code> directory whenever the app starts.</p>
+  </section>
+  <section class="panel">
+    <h2>Dropdown lists</h2>
+    <p class="muted">Renaming a value also updates every item that uses it. A value can only be deleted when no item uses it.</p>
+    <p>{% for key, title in LIST_NAMES.items() %}<a class="btn small" href="#{{ key }}">{{ title }}</a> {% endfor %}</p>
+  </section>
+</div>
+{% for key, title in LIST_NAMES.items() %}
+<section class="panel" id="{{ key }}">
+  <h2>{{ title }} <small class="muted">({{ lists[key]|length }})</small></h2>
+  <form method="post" action="{{ url_for('settings_change', list_name=key) }}" class="addrow">
+    <input name="new" placeholder="New {{ title[:-1]|lower }}{{ ', e.g. Cabinet 3 / Drawer 2' if key == 'location' }}" required>
+    <button class="btn primary" name="action" value="add">Add</button>
+  </form>
+  <table class="list compact">
+    {% for v, used in lists[key] %}
+    <tr>
+      <td>{{ v }}</td>
+      <td class="muted small nowrap">{% if key != 'person' %}{{ used }} item{{ 's' if used != 1 }}{% else %}responsible for {{ used }}{% endif %}</td>
+      <td class="nowrap">
+        <form method="post" action="{{ url_for('settings_change', list_name=key) }}" class="inline"
+              onsubmit="var n=prompt('Rename “{{ v|e }}” to:', this.value.value); if(!n) return false; this.new.value=n;">
+          <input type="hidden" name="value" value="{{ v }}"><input type="hidden" name="new">
+          <button class="linkbtn" name="action" value="rename">rename</button></form>
+        <form method="post" action="{{ url_for('settings_change', list_name=key) }}" class="inline"
+              onsubmit="return confirm('Delete “{{ v|e }}”?')">
+          <input type="hidden" name="value" value="{{ v }}">
+          <button class="linkbtn" name="action" value="delete">delete</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

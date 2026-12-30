@@ -1,0 +1,17 @@
+{% macro bands(codes, labels=false) -%}
+  {%- for b in BANDS if b[0] in (codes|bandlist) -%}
+    <span class="band" style="--c: {{ b[2] }}" title="{{ b[1] }}"></span>{% if labels %}<span class="band-label">{{ b[1] }}</span>{% endif %}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro status(s) -%}<span class="badge {{ s|status_class }}">{{ s }}</span>{%- endmacro %}
+
+{% macro list_select(name, values, current, placeholder='— choose —', new_label='+ Add new…') -%}
+  <select name="{{ name }}" id="{{ name }}" data-newfield="{{ name }}_new" onchange="newOption(this)">
+    <option value="">{{ placeholder }}</option>
+    {% for v in values %}<option {{ 'selected' if v == current }}>{{ v }}</option>{% endfor %}
+    {% if current and current not in values %}<option selected>{{ current }}</option>{% endif %}
+    <option value="__new__">{{ new_label }}</option>
+  </select>
+  <input name="{{ name }}_new" id="{{ name }}_new" class="hidden" placeholder="Type the new value">
+{%- endmacro %}
