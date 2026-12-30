@@ -93,7 +93,8 @@ function Install-FromGitHub {
         Write-Host "Downloading the ORC Inventory update..."
         Invoke-WebRequest -UseBasicParsing -Headers @{ "User-Agent" = "ORC-Inventory-Launcher" } `
             -Uri "$Repository/archive/refs/heads/main.zip" -OutFile $archive
-        Expand-Archive -LiteralPath $archive -DestinationPath $temp -Force
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        [IO.Compression.ZipFile]::ExtractToDirectory($archive, $temp)
         Copy-Package -PackageRoot $temp -Destination $InstallRoot
         Set-Content -LiteralPath (Join-Path $InstallRoot ".orc-version") `
             -Value $Revision -Encoding ASCII
