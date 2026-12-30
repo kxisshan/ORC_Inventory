@@ -1,1 +1,44 @@
-# ORC_Inventory
+# ORC Inventory
+
+Windows inventory application for connecting to the shared ORC laboratory
+inventory.
+
+## Quick start
+
+1. Download [`ORC_Inventory.zip`](./ORC_Inventory.zip).
+2. Extract the ZIP to a normal local folder. Do not run the application from
+   inside the ZIP or from a cloud-synchronized folder.
+3. Open the extracted `ORC_Inventory` folder and double-click
+   [`start_inventory.bat`](./ORC_Inventory/ORC_Inventory/start_inventory.bat).
+4. On the first run, the launcher creates the Python environment and installs
+   the required packages. Internet access is required during setup.
+5. When the browser opens, enter your name or choose an existing user.
+
+## Shared inventory requirement
+
+The computer must have access to the shared inventory folder:
+
+```text
+S:\61501_Users\Kabir\orc_lab_data
+```
+
+The shared data is not included in this repository. Ask IT or the inventory
+administrator if the network share is unavailable.
+
+## Desktop shortcut
+
+After extracting the application, double-click
+[`app/create_shortcut.bat`](./ORC_Inventory/ORC_Inventory/app/create_shortcut.bat)
+to create a desktop shortcut with the ORC logo.
+
+## Important notes
+
+- Do not run `app\setup_shared.bat` on each computer. The shared inventory
+  should already be initialized.
+- Keep the launcher console window open while using the application.
+- The normal launcher serves the application only on the local computer.
+- The network launcher exposes the application without passwords and should
+  only be used with IT approval.
+
+For detailed backup and recovery instructions, see the
+[application README](./ORC_Inventory/ORC_Inventory/README.md).
