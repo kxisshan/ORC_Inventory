@@ -740,7 +740,7 @@ def main():
         backup = shared.backup()
     print(f"  Backup saved to {backup}")
     host = "0.0.0.0" if args.lan else "127.0.0.1"
-    url = f"http://127.0.0.1:{args.port}"
+    url = f"http://127.0.0.1:{args.port}/choose-user"
     print(f"\n  Lab Inventory is running at {url}")
     if args.lan:
         print("  Other computers on the network: http://<this computer's name or IP>:%d" % args.port)
