@@ -20,4 +20,7 @@ function kindChanged() {
 }
 document.addEventListener('DOMContentLoaded', function () {
   if (document.querySelector('input[name=kind]')) kindChanged();
+  document.querySelectorAll('select[data-newfield]').forEach(function (select) {
+    newOption(select);
+  });
 });

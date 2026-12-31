@@ -35,11 +35,14 @@ The inventory from `Old` is the starting data for Kabir's database.
 5. Double-click **`start_inventory.bat`**. The first start installs flask,
    openpyxl and waitress in a local virtual environment. The browser opens at
    **http://127.0.0.1:5000**. Keep the black window open while using the app.
-6. At **Enter your name**, select an existing name or type a new one. The
-   chooser is shown whenever the application is opened. Names are matched
-   without case sensitivity, so `Alice`, `alice` and `ALICE` select the same
-   user. Your changes go into your own database file, while the app shows the
-   combined inventory. Refresh or reopen a page to see others' changes.
+6. At **Enter your name**, choose an existing name from the dropdown or leave
+   **Add new** selected and type a new name. The chooser is shown whenever the
+   application is opened. Names are matched without case sensitivity, so
+   `Alice`, `alice` and `ALICE` select the same user. The same **Add new**
+   dropdown behavior is used for editable lists such as categories, locations,
+   responsible people and wishlist requesters. Your changes go into your own
+   database file, while the app shows the combined inventory. Refresh or
+   reopen a page to see others' changes.
 
 The app coordinates saves through a lock on the share. For conflicting edits,
 the latest saved change wins. Earlier versions remain in the change journals,

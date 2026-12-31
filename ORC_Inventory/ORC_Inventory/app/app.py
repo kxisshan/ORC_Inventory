@@ -564,6 +564,11 @@ def wishlist():
         if not name:
             flash("Name is required.", "error")
         else:
+            requested_by = fm.get("requested_by", "").strip()
+            if requested_by == "__new__":
+                requested_by = fm.get("requested_by_new", "").strip()
+                if requested_by:
+                    db.add_list_value(conn, "person", requested_by)
             price_val = parse_price(fm.get("price_eur", ""))
             stamp = db.now()
             conn.execute(
@@ -571,7 +576,7 @@ def wishlist():
                 "price_eur, status, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                 (name, fm.get("part_number", "").strip(), fm.get("manufacturer", "").strip(),
                  to_int(fm.get("qty"), 1, 1), fm.get("url", "").strip(),
-                 fm.get("requested_by", "").strip() or user_name(), fm.get("reason", "").strip(),
+                 requested_by or user_name(), fm.get("reason", "").strip(),
                  fm.get("project", "").strip(), price_val, "Wanted", stamp, stamp))
             db.log(conn, None, f"Wishlist: {name}", user_name(), "wishlist: added", fm.get("reason", "").strip())
             conn.commit()
@@ -690,6 +695,8 @@ def choose_user():
         all_users = shared.users()
         if request.method == "POST":
             name = request.form.get("name", "")
+            if name == "__new__":
+                name = request.form.get("name_new", "")
             try:
                 user_id = shared.create_user(name)
             except ValueError as exc:

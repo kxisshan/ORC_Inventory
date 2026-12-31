@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import list_select with context %}
 {% block title %}Enter your name - Lab Inventory{% endblock %}
 {% block content %}
   <section class="panel">
@@ -7,10 +8,11 @@
     {% if error %}<div class="flash flash-error">{{ error }}</div>{% endif %}
     <form method="post">
       <label for="name">Your name</label>
-      <input id="name" name="name" list="known-users" maxlength="80" required autofocus>
-      <datalist id="known-users">
-        {% for id, name, baseline, path in users %}<option value="{{ name }}">{% endfor %}
-      </datalist>
+      <select id="name" name="name" data-newfield="name_new" onchange="newOption(this)">
+        <option value="__new__">Add new</option>
+        {% for id, name, baseline, path in users %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+      </select>
+      <input id="name_new" name="name_new" placeholder="Type your name" maxlength="80" autofocus>
       <button class="btn primary" type="submit">Continue</button>
     </form>
   </section>

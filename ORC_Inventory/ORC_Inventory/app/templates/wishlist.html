@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "macros.html" import list_select with context %}
 {% block title %}Wishlist · Lab Inventory{% endblock %}
 {% block content %}
 <div class="listhead">
@@ -51,7 +52,7 @@
   <div class="cols4">
     <label>Quantity<input type="number" name="qty" value="1" min="1" class="w-num"></label>
     <label>Price per unit (€)<input name="price_eur" placeholder="e.g. 1518.75"></label>
-    <label>Requested by<select name="requested_by"><option value="">{{ user or '—' }}</option>{% for p in people %}<option {{ 'selected' if p == user }}>{{ p }}</option>{% endfor %}</select></label>
+    <label>Requested by{{ list_select('requested_by', people, user, placeholder='— current user —') }}</label>
     <label>Project<input name="project"></label>
   </div>
   <label class="full">Web page<input name="url" placeholder="https://…"></label>
