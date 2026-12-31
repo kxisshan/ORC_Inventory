@@ -19,7 +19,7 @@
     </div>
     <div class="cols3">
       <label>Category{{ list_select('category', categories, it.category) }}</label>
-      <label>Sub-category<input name="subcategory" list="subcats" value="{{ it.subcategory or '' }}"></label>
+      <label>Sub-category{{ list_select('subcategory', subcats, it.subcategory, placeholder='— choose —') }}</label>
       <span></span>
     </div>
     <label class="full">Description<textarea name="description" rows="2">{{ it.description or '' }}</textarea></label>
@@ -72,6 +72,5 @@
     <a class="btn" href="{{ url_for('item_page', item_id=it.id) if mode == 'edit' else url_for('index') }}">Cancel</a>
   </div>
   <datalist id="makers">{% for m in makers %}<option value="{{ m }}">{% endfor %}</datalist>
-  <datalist id="subcats">{% for s in subcats %}<option value="{{ s }}">{% endfor %}</datalist>
 </form>
 {% endblock %}

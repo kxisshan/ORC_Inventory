@@ -272,6 +272,8 @@ def read_item_form():
     for field in ("name", "part_number", "manufacturer", "subcategory", "description", "issues", "notes",
                   "serial_number", "asset_id", "url"):
         v[field] = fm.get(field, "").strip()
+    if v["subcategory"] == "__new__":
+        v["subcategory"] = fm.get("subcategory_new", "").strip()
     v["kind"] = fm.get("kind") if fm.get("kind") in db.KINDS else "part"
     v["status"] = fm.get("status") if fm.get("status") in db.STATUSES else "OK"
     for field, list_name in (("category", "category"), ("location", "location"), ("responsible", "person")):
